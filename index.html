@@ -1,306 +1,802 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>מחשבון Agro-PV | AVO Engineering</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Assistant', sans-serif; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מחשבון Agro-PV | AVO Engineering</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Heebo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Heebo', sans-serif;
+    }
+    /* הסתרת חצי קלט מספריים במובייל למראה נקי אך שמירה על פונקציונליות */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
 
-    <div class="max-w-6xl mx-auto space-y-6">
-        <!-- Header -->
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl gap-4">
-            <div>
-                <div class="flex items-center gap-3">
-                    <span class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20 text-2xl">⚡</span>
-                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">כלי תכנון Agro-PV & תחנות השנאה</h1>
-                </div>
-                <p class="text-slate-400 text-sm mt-1">חישוב הספקי DC/AC, פריסת סטרינגים וקביעת כמות תחנות MVS</p>
-            </div>
-            <div class="flex items-center gap-2 bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-700/60 text-xs font-semibold text-slate-300">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                מערכת חישוב שדה פעילה
-            </div>
-        </header>
+  <!-- התראה צפה להעתקת קוד -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden transform transition-all duration-300 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+    <span class="text-emerald-400 text-lg">✔</span>
+    <span id="toast-msg">קוד המקור הועתק ללוח! ניתן להדביק ישירות ב-GitHub.</span>
+  </div>
 
-        <!-- Main Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <!-- Left 2 Cols: Inputs -->
-            <div class="lg:col-span-2 space-y-6">
-                
-                <!-- General Parameters Card -->
-                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-lg space-y-4">
-                    <h2 class="text-lg font-bold text-slate-200 border-b border-slate-800 pb-3 flex items-center gap-2">
-                        <span>⚙️</span> פרמטרים כלליים למתקן
-                    </h2>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-400 mb-1.5">הספק פאנל בודד (W)</label>
-                            <input type="number" id="modulePower" value="650" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 transition">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-400 mb-1.5">יחס יעד מבוקש (DC/AC)</label>
-                            <input type="number" step="0.01" id="targetRatio" value="1.05" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 transition">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-400 mb-1.5">הספק תחנת MVS (kVA)</label>
-                            <input type="number" id="mvsRating" value="6400" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 transition">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tables Configuration Card -->
-                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-lg space-y-4">
-                    <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                        <h2 class="text-lg font-bold text-slate-200 flex items-center gap-2">
-                            <span>📐</span> פריסת שולחנות וסטרינגים בשדה
-                        </h2>
-                        <button id="addTableBtn" class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
-                            <span>+</span> הוסף סוג שולחן
-                        </button>
-                    </div>
-
-                    <div id="tablesContainer" class="space-y-3">
-                        <!-- Table rows injected via JS -->
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Right Col: Summary Results -->
-            <div class="space-y-6">
-                
-                <!-- Main KPI Card -->
-                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-lg space-y-5">
-                    <h2 class="text-lg font-bold text-slate-200 border-b border-slate-800 pb-3 flex items-center gap-2">
-                        <span>📊</span> סיכום תוצאות המתקן
-                    </h2>
-
-                    <!-- Total DC Power Banner -->
-                    <div class="bg-slate-950 border border-slate-800/80 p-4 rounded-xl">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">הספק DC מותקן בשדה</span>
-                        <div class="flex items-baseline gap-2 mt-1">
-                            <span id="totalDCPower" class="text-3xl font-extrabold text-emerald-400">0</span>
-                            <span class="text-slate-400 font-semibold">MWp</span>
-                        </div>
-                        <div class="text-xs text-slate-500 mt-1 font-mono" id="totalDCPowerKW">0 kWp</div>
-                    </div>
-
-                    <!-- Required AC Power -->
-                    <div class="bg-slate-950 border border-slate-800/80 p-4 rounded-xl">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">הספק AC מחושב ליעד (1.05)</span>
-                        <div class="flex items-baseline gap-2 mt-1">
-                            <span id="requiredACPower" class="text-3xl font-extrabold text-blue-400">0</span>
-                            <span class="text-slate-400 font-semibold">MVA</span>
-                        </div>
-                        <div class="text-xs text-slate-500 mt-1 font-mono" id="requiredACPowerKVA">0 kVA</div>
-                    </div>
-
-                    <!-- MVS Count -->
-                    <div class="bg-slate-950 border border-emerald-500/30 p-5 rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950/20">
-                        <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider block">כמות תחנות MVS נדרשת (תיאורטי)</span>
-                        <div class="flex items-baseline gap-2 mt-1">
-                            <span id="mvsExactCount" class="text-4xl font-black text-white">0.00</span>
-                            <span class="text-emerald-400 font-bold">תחנות</span>
-                        </div>
-                        <span class="text-xs text-slate-400 mt-2 block border-t border-slate-800/80 pt-2 font-mono">
-                            חלוקה לפי שנאי של <span id="mvsSizeDisplay">6,400</span> kVA
-                        </span>
-                    </div>
-
-                    <!-- Field Quantities -->
-                    <div class="space-y-2 text-xs border-t border-slate-800 pt-4">
-                        <div class="flex justify-between py-1 border-b border-slate-800/40">
-                            <span class="text-slate-400">סה"כ פאנלים סולאריים:</span>
-                            <span id="totalPanelsCount" class="font-bold text-slate-200 font-mono">0</span>
-                        </div>
-                        <div class="flex justify-between py-1 border-b border-slate-800/40">
-                            <span class="text-slate-400">סה"כ שולחנות בשדה:</span>
-                            <span id="totalTablesCount" class="font-bold text-slate-200 font-mono">0</span>
-                        </div>
-                        <div class="flex justify-between py-1">
-                            <span class="text-slate-400">סה"כ סטרינגים בשדה:</span>
-                            <span id="totalStringsCount" class="font-bold text-slate-200 font-mono">0</span>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Practical Selection Card -->
-                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-lg space-y-4">
-                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">חלופות ביצוע מעשיות בשטח</h3>
-                    
-                    <div class="grid grid-cols-2 gap-3 text-center">
-                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                            <span class="text-[11px] text-slate-400 block mb-1">עיגול כלפי מעלה</span>
-                            <span id="optACount" class="text-2xl font-black text-slate-100 font-mono">0</span>
-                            <span class="text-xs text-slate-400 block mt-1 font-mono">יחס: <b id="optARatio" class="text-emerald-400">0.00</b></span>
-                        </div>
-                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                            <span class="text-[11px] text-slate-400 block mb-1">עיגול כלפי מטה</span>
-                            <span id="optBCount" class="text-2xl font-black text-slate-100 font-mono">0</span>
-                            <span class="text-xs text-slate-400 block mt-1 font-mono">יחס: <b id="optBRatio" class="text-emerald-400">0.00</b></span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
+  <!-- כותרת ראשית (Header) -->
+  <header class="bg-gradient-to-l from-slate-900 via-slate-800 to-slate-900 text-white shadow-lg border-b border-slate-700/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-3 mb-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              מערכת חישוב שדה פעילה
+            </span>
+            <span class="text-xs font-medium text-slate-400 tracking-wide uppercase">AVO Engineering</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            ⚡ כלי תכנון Agro-PV &amp; תחנות השנאה
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-1">
+            חישוב הספקי DC/AC, פריסת סטרינגים, כמות ממירי PV וקביעת כמות תחנות MVS
+          </p>
         </div>
+
+        <!-- כפתורי פעולה מהירים -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <button
+            type="button"
+            onclick="loadSampleField()"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>📊</span>
+            <span>טען דוגמת שדה (8,856 פאנלים)</span>
+          </button>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-600 transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>🖨️</span>
+            <span>הדפסה / PDF</span>
+          </button>
+          <button
+            type="button"
+            onclick="copyFullSourceCode()"
+            class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>📋</span>
+            <span>העתק קוד HTML ל-GitHub</span>
+          </button>
+        </div>
+      </div>
     </div>
+  </header>
 
-    <script>
-        let tableData = [
-            { id: 1, name: "שולחן 108 פאנלים (מלא)", type: "2P", strings: 4, panelsPerString: 27, count: 513 },
-            { id: 2, name: "שולחן 54 פאנלים (חצי)", type: "2P", strings: 2, panelsPerString: 27, count: 62 }
-        ];
+  <!-- תוכן ראשי -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1">
 
-        function renderTables() {
-            const container = document.getElementById('tablesContainer');
-            container.innerHTML = '';
+    <!-- סעיף 1: פרמטרים כלליים למתקן -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+          <span>⚙️</span>
+          <span>פרמטרים כלליים למתקן</span>
+        </h2>
+        <span class="text-xs text-slate-400 hidden sm:inline">ערכי הבסיס משמשים לחישוב בזמן אמת</span>
+      </div>
 
-            tableData.forEach((row, index) => {
-                const panelsPerTable = row.strings * row.panelsPerString;
-                const totalModulesInRow = panelsPerTable * row.count;
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- 1. הספק פאנל בודד -->
+        <div class="bg-slate-50/80 rounded-xl p-4 border border-slate-200/80 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 transition">
+          <label for="panelWatt" class="block text-sm font-bold text-slate-700 mb-1.5">
+            הספק פאנל בודד (W)
+          </label>
+          <input
+            type="number"
+            id="panelWatt"
+            value="650"
+            min="1"
+            step="1"
+            oninput="recalculate()"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-lg font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+          />
+          <p class="text-xs text-slate-500 mt-1.5">הספק נומינלי בפיק (Wp)</p>
+        </div>
 
-                const div = document.createElement('div');
-                div.className = "bg-slate-950 p-4 rounded-xl border border-slate-800/80 space-y-3 relative group";
-                div.innerHTML = `
-                    <div class="flex justify-between items-center">
-                        <input type="text" value="${row.name}" onchange="updateRow(${index}, 'name', this.value)" 
-                               class="bg-transparent text-sm font-bold text-slate-200 focus:outline-none border-b border-transparent focus:border-slate-700">
-                        ${tableData.length > 1 ? `
-                            <button onclick="removeRow(${index})" class="text-slate-500 hover:text-red-400 text-xs px-2 py-1 transition">
-                                הסר ✕
-                            </button>
-                        ` : ''}
-                    </div>
+        <!-- 2. יחס יעד מבוקש -->
+        <div class="bg-slate-50/80 rounded-xl p-4 border border-slate-200/80 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 transition">
+          <label for="targetRatio" class="block text-sm font-bold text-slate-700 mb-1.5">
+            יחס יעד מבוקש (DC/AC)
+          </label>
+          <input
+            type="number"
+            id="targetRatio"
+            value="1.05"
+            min="0.5"
+            max="2.5"
+            step="0.01"
+            oninput="recalculate()"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-lg font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+          />
+          <p class="text-xs text-slate-500 mt-1.5">מקדם העמסת DC מול הספק AC</p>
+        </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-                        <div>
-                            <span class="text-slate-500 block mb-1">תצורה</span>
-                            <select onchange="updateRow(${index}, 'type', this.value)" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-300">
-                                <option value="2P" ${row.type === '2P' ? 'selected' : ''}>2P Tracker</option>
-                                <option value="1P" ${row.type === '1P' ? 'selected' : ''}>1P Tracker</option>
-                                <option value="Fixed" ${row.type === 'Fixed' ? 'selected' : ''}>Fixed Tilt</option>
-                            </select>
-                        </div>
-                        <div>
-                            <span class="text-slate-500 block mb-1">סטרינגים לשולחן</span>
-                            <input type="number" min="1" value="${row.strings}" onchange="updateRow(${index}, 'strings', parseInt(this.value) || 1)" 
-                                   class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono">
-                        </div>
-                        <div>
-                            <span class="text-slate-500 block mb-1">פאנלים בסטרינג</span>
-                            <input type="number" min="1" value="${row.panelsPerString}" onchange="updateRow(${index}, 'panelsPerString', parseInt(this.value) || 1)" 
-                                   class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono">
-                        </div>
-                        <div>
-                            <span class="text-slate-500 block mb-1">כמות שולחנות</span>
-                            <input type="number" min="0" value="${row.count}" onchange="updateRow(${index}, 'count', parseInt(this.value) || 0)" 
-                                   class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-emerald-400 font-bold font-mono">
-                        </div>
-                        <div class="col-span-2 sm:col-span-1 flex flex-col justify-end bg-slate-900/50 p-2 rounded-lg border border-slate-800/40">
-                            <span class="text-slate-500 block text-[10px]">סה"כ פאנלים בסוג זה</span>
-                            <span class="font-bold text-slate-300 font-mono">${totalModulesInRow.toLocaleString()}</span>
-                        </div>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
+        <!-- 3. הספק ממיר בודד -->
+        <div class="bg-amber-50/50 rounded-xl p-4 border border-amber-200/90 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 transition">
+          <label for="inverterKW" class="block text-sm font-bold text-slate-800 mb-1.5">
+            הספק ממיר בודד (kW)
+          </label>
+          <input
+            type="number"
+            id="inverterKW"
+            value="320"
+            min="1"
+            step="1"
+            oninput="recalculate()"
+            class="w-full rounded-lg border border-amber-300 bg-white px-3.5 py-2.5 text-lg font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+          />
+          <p class="text-xs text-amber-800 font-medium mt-1.5">לדוגמה: 320 kW (SG350-HX)</p>
+        </div>
 
-            calculate();
-        }
+        <!-- 4. הספק תחנת MVS -->
+        <div class="bg-slate-50/80 rounded-xl p-4 border border-slate-200/80 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 transition">
+          <label for="mvsKVA" class="block text-sm font-bold text-slate-700 mb-1.5">
+            הספק תחנת MVS (kVA)
+          </label>
+          <input
+            type="number"
+            id="mvsKVA"
+            value="6400"
+            min="1"
+            step="10"
+            oninput="recalculate()"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-lg font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+          />
+          <p class="text-xs text-slate-500 mt-1.5">הספק שנאי מרכזי בתחנה</p>
+        </div>
+      </div>
+    </section>
 
-        function updateRow(index, field, value) {
-            tableData[index][field] = value;
-            renderTables();
-        }
+    <!-- סעיף 2: פריסת שולחנות וסטרינגים בשדה -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+            <span>📐</span>
+            <span>פריסת שולחנות וסטרינגים בשדה</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">הגדר את סוגי השולחנות הקיימים בתוכנית המדידה לחישוב מדויק</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button
+            type="button"
+            onclick="resetTables()"
+            class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            איפוס שורות
+          </button>
+          <button
+            type="button"
+            onclick="addTableRow()"
+            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>+</span>
+            <span>הוסף סוג שולחן</span>
+          </button>
+        </div>
+      </div>
 
-        function removeRow(index) {
-            tableData.splice(index, 1);
-            renderTables();
-        }
+      <!-- טבלה רספונסיבית -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse min-w-[680px]">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 text-xs sm:text-sm border-y border-slate-200">
+              <th class="py-3 px-3 font-bold">שם / תיאור סוג שולחן</th>
+              <th class="py-3 px-3 font-bold w-36">כמות שולחנות</th>
+              <th class="py-3 px-3 font-bold w-36">סטרינגים בשולחן</th>
+              <th class="py-3 px-3 font-bold w-36">פאנלים בסטרינג</th>
+              <th class="py-3 px-3 font-bold text-left w-36">סה"כ פאנלים</th>
+              <th class="py-3 px-3 font-bold text-left w-36">הספק DC (kWp)</th>
+              <th class="py-3 px-2 w-12 no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="tablesContainer" class="divide-y divide-slate-100 text-sm">
+            <!-- שורות שולחנות מוזרקות דינמית -->
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-        function addRow() {
-            tableData.push({
-                id: Date.now(),
-                name: `שולחן חדש ${tableData.length + 1}`,
-                type: "2P",
-                strings: 4,
-                panelsPerString: 27,
-                count: 10
-            });
-            renderTables();
-        }
+    <!-- סעיף 3: סיכום תוצאות המתקן -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+          <span>📊</span>
+          <span>סיכום תוצאות המתקן</span>
+        </h2>
+        <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+          מתעדכן אוטומטית
+        </span>
+      </div>
 
-        function calculate() {
-            const modulePower = parseFloat(document.getElementById('modulePower').value) || 650;
-            const targetRatio = parseFloat(document.getElementById('targetRatio').value) || 1.05;
-            const mvsRating = parseFloat(document.getElementById('mvsRating').value) || 6400;
+      <!-- כרטיסי KPI ראשיים (4 עמודות) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- 1. הספק DC מותקן -->
+        <div class="rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100/70 border border-slate-200 p-5 flex flex-col justify-between">
+          <div class="text-sm font-bold text-slate-600">הספק DC מותקן בשדה</div>
+          <div class="my-3">
+            <div id="kpiDcMWp" class="text-3xl font-extrabold text-slate-900 tracking-tight">0.00 MWp</div>
+            <div id="kpiDcKWp" class="text-sm font-semibold text-slate-500 mt-1">0 kWp</div>
+          </div>
+          <div class="text-xs text-slate-400 border-t border-slate-200/80 pt-2">
+            סך פאנלים × הספק פאנל בודד
+          </div>
+        </div>
 
-            let totalPanels = 0;
-            let totalTables = 0;
-            let totalStrings = 0;
+        <!-- 2. הספק AC מחושב ליעד -->
+        <div class="rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100/70 border border-slate-200 p-5 flex flex-col justify-between">
+          <div id="kpiAcTitle" class="text-sm font-bold text-slate-600">הספק AC מחושב ליעד (1.05)</div>
+          <div class="my-3">
+            <div id="kpiAcMVA" class="text-3xl font-extrabold text-slate-900 tracking-tight">0.00 MVA</div>
+            <div id="kpiAcKVA" class="text-sm font-semibold text-slate-500 mt-1">0 kVA</div>
+          </div>
+          <div class="text-xs text-slate-400 border-t border-slate-200/80 pt-2">
+            הספק DC מותקן ÷ יחס יעד מבוקש
+          </div>
+        </div>
 
-            tableData.forEach(row => {
-                const panelsInTable = row.strings * row.panelsPerString;
-                totalPanels += panelsInTable * row.count;
-                totalTables += row.count;
-                totalStrings += row.strings * row.count;
-            });
+        <!-- 3. כמות ממירי PV נדרשת (כרטיס מודגש) -->
+        <div class="rounded-2xl bg-gradient-to-br from-amber-50 via-amber-50/70 to-orange-50/50 border-2 border-amber-400/80 p-5 flex flex-col justify-between shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold text-amber-950">כמות ממירי PV נדרשת (תיאורטי)</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950">Inverters</span>
+          </div>
+          <div class="my-3">
+            <div id="kpiInverters" class="text-3xl font-extrabold text-amber-700 tracking-tight">0.00 ממירים</div>
+            <div id="kpiInvertersSub" class="text-xs font-semibold text-amber-900/80 mt-1.5">
+              הספק DC ÷ 320 kW ÷ יחס 1.05
+            </div>
+          </div>
+          <div class="text-xs text-amber-900/75 border-t border-amber-200/80 pt-2">
+            לפי הספק נומינלי של ממיר בודד ויחס העמסה
+          </div>
+        </div>
 
-            const totalDCPowerW = totalPanels * modulePower;
-            const totalDCPowerKW = totalDCPowerW / 1000;
-            const totalDCPowerMW = totalDCPowerKW / 1000;
+        <!-- 4. כמות תחנות MVS נדרשת -->
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-50/70 to-teal-50/40 border border-emerald-200 p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-emerald-950">כמות תחנות MVS נדרשת (תיאורטי)</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-200/70 text-emerald-900">MVS</span>
+          </div>
+          <div class="my-3">
+            <div id="kpiMvs" class="text-3xl font-extrabold text-emerald-700 tracking-tight">0.00 תחנות</div>
+            <div id="kpiMvsSub" class="text-xs font-semibold text-emerald-800/80 mt-1.5">
+              חלוקה לפי שנאי של 6,400 kVA
+            </div>
+          </div>
+          <div class="text-xs text-emerald-800/70 border-t border-emerald-200/80 pt-2">
+            הספק AC מחושב ÷ הספק תחנת MVS
+          </div>
+        </div>
+      </div>
 
-            const requiredACPowerKVA = totalDCPowerKW / targetRatio;
-            const requiredACPowerMVA = requiredACPowerKVA / 1000;
+      <!-- פס נתוני סיכום משניים -->
+      <div class="mt-5 rounded-xl bg-slate-900 text-slate-100 px-5 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <div class="flex items-center justify-between sm:justify-start sm:gap-2">
+          <span class="text-slate-400">סה"כ פאנלים סולאריים:</span>
+          <span id="sumPanels" class="font-extrabold text-white text-base">0</span>
+        </div>
+        <div class="flex items-center justify-between sm:justify-start sm:gap-2">
+          <span class="text-slate-400">סה"כ שולחנות בשדה:</span>
+          <span id="sumTables" class="font-extrabold text-white text-base">0</span>
+        </div>
+        <div class="flex items-center justify-between sm:justify-start sm:gap-2">
+          <span class="text-slate-400">סה"כ סטרינגים בשדה:</span>
+          <span id="sumStrings" class="font-extrabold text-white text-base">0</span>
+        </div>
+        <div class="flex items-center justify-between sm:justify-start sm:gap-2">
+          <span class="text-slate-400">ממוצע סטרינגים לממיר (עיגול מעלה):</span>
+          <span id="avgStringsPerInv" class="font-extrabold text-amber-400 text-base">0.0</span>
+        </div>
+      </div>
+    </section>
 
-            const exactMVS = requiredACPowerKVA / mvsRating;
+    <!-- סעיף 4: חלופות ביצוע מעשיות בשטח -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+          <span>🏗️</span>
+          <span>חלופות ביצוע מעשיות בשטח</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+          השוואה הנדסית בין עיגול כלפי מעלה לעיגול כלפי מטה ובדיקת יחס ההעמסה (DC/AC) בפועל בכל תרחיש
+        </p>
+      </div>
 
-            const mvsCeil = Math.ceil(exactMVS);
-            const mvsFloor = Math.max(1, Math.floor(exactMVS));
-            
-            const ratioCeil = totalDCPowerKW / (mvsCeil * mvsRating);
-            const ratioFloor = totalDCPowerKW / (mvsFloor * mvsRating);
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- פאנל ימני/ראשון: חלופות כמות ממירי PV -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span>חלופות כמות ממירי PV (Inverters)</span>
+            </h3>
+            <span id="invPanelUnitLabel" class="text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+              320 kW ליחידה
+            </span>
+          </div>
 
-            // Update DOM
-            document.getElementById('totalDCPower').innerText = totalDCPowerMW.toFixed(2);
-            document.getElementById('totalDCPowerKW').innerText = `${totalDCPowerKW.toLocaleString(undefined, {maximumFractionDigits: 1})} kWp`;
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- כרטיס 1: עיגול כלפי מעלה (ממירים) -->
+            <div class="bg-white rounded-xl p-4 border-2 border-emerald-500/40 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                    עיגול כלפי מעלה
+                  </span>
+                  <span class="text-xs text-slate-400">מומלץ למניעת הגבלה</span>
+                </div>
+                <div id="invCeilCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 my-2">
+                  0 ממירים
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">יחס DC/AC בפועל:</span>
+                  <span id="invCeilRatio" class="font-extrabold text-emerald-700">—</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">הספק AC ממירים כולל:</span>
+                  <span id="invCeilTotalKW" class="font-bold text-slate-800">0 kW</span>
+                </div>
+              </div>
+            </div>
 
-            document.getElementById('requiredACPower').innerText = requiredACPowerMVA.toFixed(2);
-            document.getElementById('requiredACPowerKVA').innerText = `${requiredACPowerKVA.toLocaleString(undefined, {maximumFractionDigits: 1})} kVA`;
+            <!-- כרטיס 2: עיגול כלפי מטה (ממירים) -->
+            <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wide text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200">
+                    עיגול כלפי מטה
+                  </span>
+                  <span class="text-xs text-slate-400">העמסת יתר גבוהה</span>
+                </div>
+                <div id="invFloorCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 my-2">
+                  0 ממירים
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">יחס DC/AC בפועל:</span>
+                  <span id="invFloorRatio" class="font-extrabold text-amber-700">—</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">הספק AC ממירים כולל:</span>
+                  <span id="invFloorTotalKW" class="font-bold text-slate-800">0 kW</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-            document.getElementById('mvsExactCount').innerText = exactMVS.toFixed(2);
-            document.getElementById('mvsSizeDisplay').innerText = mvsRating.toLocaleString();
+        <!-- פאנל שמאלי/שני: חלופות תחנות השנאה (MVS) -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span>חלופות תחנות השנאה (MVS)</span>
+            </h3>
+            <span id="mvsPanelUnitLabel" class="text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+              6,400 kVA לתחנה
+            </span>
+          </div>
 
-            document.getElementById('totalPanelsCount').innerText = totalPanels.toLocaleString();
-            document.getElementById('totalTablesCount').innerText = totalTables.toLocaleString();
-            document.getElementById('totalStringsCount').innerText = totalStrings.toLocaleString();
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- כרטיס 1: עיגול כלפי מעלה (תחנות MVS) -->
+            <div class="bg-white rounded-xl p-4 border-2 border-emerald-500/40 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                    עיגול כלפי מעלה
+                  </span>
+                  <span class="text-xs text-slate-400">רזרבת שנאי</span>
+                </div>
+                <div id="mvsCeilCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 my-2">
+                  0 תחנות
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">יחס DC/AC בפועל:</span>
+                  <span id="mvsCeilRatio" class="font-extrabold text-emerald-700">—</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">קיבולת שנאים כוללת:</span>
+                  <span id="mvsCeilTotalKVA" class="font-bold text-slate-800">0 kVA</span>
+                </div>
+              </div>
+            </div>
 
-            document.getElementById('optACount').innerText = `${mvsCeil} תחנות`;
-            document.getElementById('optARatio').innerText = ratioCeil.toFixed(3);
+            <!-- כרטיס 2: עיגול כלפי מטה (תחנות MVS) -->
+            <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wide text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200">
+                    עיגול כלפי מטה
+                  </span>
+                  <span class="text-xs text-slate-400">ניצולת מקסימלית</span>
+                </div>
+                <div id="mvsFloorCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 my-2">
+                  0 תחנות
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">יחס DC/AC בפועל:</span>
+                  <span id="mvsFloorRatio" class="font-extrabold text-amber-700">—</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">קיבולת שנאים כוללת:</span>
+                  <span id="mvsFloorTotalKVA" class="font-bold text-slate-800">0 kVA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            document.getElementById('optBCount').innerText = `${mvsFloor} תחנות`;
-            document.getElementById('optBRatio').innerText = ratioFloor.toFixed(3);
-        }
+  </main>
 
-        // Attach listeners
-        document.getElementById('modulePower').addEventListener('input', calculate);
-        document.getElementById('targetRatio').addEventListener('input', calculate);
-        document.getElementById('mvsRating').addEventListener('input', calculate);
-        document.getElementById('addTableBtn').addEventListener('click', addRow);
+  <!-- כותרת תחתונה (Footer) -->
+  <footer class="bg-white border-t border-slate-200 mt-10 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+      <div>
+        <span class="font-bold text-slate-700">AVO Engineering</span> — מחשבון תכנון מערכות Agro-PV, ממירי רשת ותחנות השנאה
+      </div>
+      <button
+        type="button"
+        onclick="copyFullSourceCode()"
+        class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition flex items-center gap-2 cursor-pointer"
+      >
+        <span>📋</span>
+        <span>העתק קוד HTML מלא לעדכון ב-GitHub</span>
+      </button>
+    </div>
+  </footer>
 
-        // Initial run
-        renderTables();
-    </script>
+  <!-- לוגיקת חישוב וניהול ממשק -->
+  <script>
+    // מערך נתוני השולחנות בשדה
+    let tableRows = [
+      { id: 1, name: 'שולחן טיפוסי', count: 0, stringsPerTable: 2, panelsPerString: 27 }
+    ];
+    let nextRowId = 2;
+
+    // פונקציית עזר לעיצוב מספרים שלמים עם פסיקים
+    function formatInt(num) {
+      if (!isFinite(num) || isNaN(num)) return '0';
+      return Math.round(num).toLocaleString('he-IL');
+    }
+
+    // פונקציית עזר לעיצוב מספרים עשרוניים
+    function formatDec(num, digits = 2) {
+      if (!isFinite(num) || isNaN(num)) return (0).toFixed(digits);
+      return num.toLocaleString('he-IL', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    // רינדור טבלת השולחנות
+    function renderTableRows() {
+      const container = document.getElementById('tablesContainer');
+      const panelWatt = parseFloat(document.getElementById('panelWatt').value) || 0;
+      container.innerHTML = '';
+
+      tableRows.forEach((row) => {
+        const rowPanels = (row.count || 0) * (row.stringsPerTable || 0) * (row.panelsPerString || 0);
+        const rowKWp = (rowPanels * panelWatt) / 1000;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/90 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <input
+              type="text"
+              value="${escapeHtml(row.name)}"
+              placeholder="לדוגמה: שולחן דרומי"
+              oninput="updateRowField(${row.id}, 'name', this.value)"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 font-medium focus:outline-none focus:border-amber-500"
+            />
+          </td>
+          <td class="py-2.5 px-3">
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value="${row.count}"
+              oninput="updateRowField(${row.id}, 'count', parseFloat(this.value) || 0)"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 font-bold focus:outline-none focus:border-amber-500"
+            />
+          </td>
+          <td class="py-2.5 px-3">
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value="${row.stringsPerTable}"
+              oninput="updateRowField(${row.id}, 'stringsPerTable', parseFloat(this.value) || 0)"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 font-bold focus:outline-none focus:border-amber-500"
+            />
+          </td>
+          <td class="py-2.5 px-3">
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value="${row.panelsPerString}"
+              oninput="updateRowField(${row.id}, 'panelsPerString', parseFloat(this.value) || 0)"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 font-bold focus:outline-none focus:border-amber-500"
+            />
+          </td>
+          <td class="py-2.5 px-3 text-left font-bold text-slate-800" id="rowPanels-${row.id}">
+            ${formatInt(rowPanels)}
+          </td>
+          <td class="py-2.5 px-3 text-left font-bold text-amber-700" id="rowKWp-${row.id}">
+            ${formatDec(rowKWp, 2)}
+          </td>
+          <td class="py-2.5 px-2 text-center no-print">
+            <button
+              type="button"
+              onclick="removeTableRow(${row.id})"
+              title="מחק שורה"
+              class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer ${tableRows.length === 1 ? 'opacity-30 pointer-events-none' : ''}"
+            >
+              ✕
+            </button>
+          </td>
+        `;
+        container.appendChild(tr);
+      });
+    }
+
+    // מניעת הזרקת HTML בשם השולחן
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // עדכון ערך בשורה ספציפית ללא איבוד פוקוס הקלדה
+    function updateRowField(id, field, value) {
+      const target = tableRows.find((r) => r.id === id);
+      if (!target) return;
+      target[field] = value;
+      recalculate(false);
+    }
+
+    // הוספת סוג שולחן חדש
+    function addTableRow() {
+      tableRows.push({
+        id: nextRowId++,
+        name: `סוג שולחן ${tableRows.length + 1}`,
+        count: 0,
+        stringsPerTable: 2,
+        panelsPerString: 27
+      });
+      renderTableRows();
+      recalculate(false);
+    }
+
+    // מחיקת שורת שולחן
+    function removeTableRow(id) {
+      if (tableRows.length <= 1) return;
+      tableRows = tableRows.filter((r) => r.id !== id);
+      renderTableRows();
+      recalculate(false);
+    }
+
+    // איפוס שורות השולחן
+    function resetTables() {
+      tableRows = [
+        { id: 1, name: 'שולחן טיפוסי', count: 0, stringsPerTable: 2, panelsPerString: 27 }
+      ];
+      nextRowId = 2;
+      renderTableRows();
+      recalculate(false);
+    }
+
+    // טעינת דוגמת שדה אמיתית (8,856 פאנלים = 164 שולחנות × 2 סטרינגים × 27 פאנלים)
+    function loadSampleField() {
+      document.getElementById('panelWatt').value = 650;
+      document.getElementById('targetRatio').value = 1.05;
+      document.getElementById('inverterKW').value = 320;
+      document.getElementById('mvsKVA').value = 6400;
+
+      tableRows = [
+        { id: 1, name: 'שולחן ראשי (2 סטרינגים)', count: 164, stringsPerTable: 2, panelsPerString: 27 }
+      ];
+      nextRowId = 2;
+      renderTableRows();
+      recalculate(false);
+      showToast('נטענה דוגמת שדה: 8,856 פאנלים (5.76 MWp)');
+    }
+
+    // חישוב מרכזי של כל נתוני המתקן
+    function recalculate(shouldRenderRows = false) {
+      if (shouldRenderRows) {
+        renderTableRows();
+      }
+
+      const panelWatt = parseFloat(document.getElementById('panelWatt').value) || 0;
+      const targetRatio = parseFloat(document.getElementById('targetRatio').value) || 1;
+      const inverterKW = parseFloat(document.getElementById('inverterKW').value) || 0;
+      const mvsKVA = parseFloat(document.getElementById('mvsKVA').value) || 0;
+
+      let totalTables = 0;
+      let totalStrings = 0;
+      let totalPanels = 0;
+
+      // עדכון סיכומי ביניים לכל שורה וצבירת סה"כ
+      tableRows.forEach((row) => {
+        const count = row.count || 0;
+        const stringsPerTable = row.stringsPerTable || 0;
+        const panelsPerString = row.panelsPerString || 0;
+
+        const rowStrings = count * stringsPerTable;
+        const rowPanels = rowStrings * panelsPerString;
+        const rowKWp = (rowPanels * panelWatt) / 1000;
+
+        totalTables += count;
+        totalStrings += rowStrings;
+        totalPanels += rowPanels;
+
+        const rowPanelsEl = document.getElementById(`rowPanels-${row.id}`);
+        const rowKWpEl = document.getElementById(`rowKWp-${row.id}`);
+        if (rowPanelsEl) rowPanelsEl.textContent = formatInt(rowPanels);
+        if (rowKWpEl) rowKWpEl.textContent = formatDec(rowKWp, 2);
+      });
+
+      // חישובי הספק DC ו-AC
+      const totalDC_kWp = (totalPanels * panelWatt) / 1000;
+      const totalDC_MWp = totalDC_kWp / 1000;
+
+      const requiredAC_kVA = targetRatio > 0 ? totalDC_kWp / targetRatio : 0;
+      const requiredAC_MVA = requiredAC_kVA / 1000;
+
+      // חישוב כמות ממירי PV תיאורטית: (הספק DC מותקן ÷ הספק ממיר בודד) ÷ יחס העמסה
+      const theoreticalInverters = (inverterKW > 0 && targetRatio > 0)
+        ? (totalDC_kWp / inverterKW) / targetRatio
+        : 0;
+
+      // חישוב כמות תחנות MVS תיאורטית
+      const theoreticalMVS = mvsKVA > 0 ? requiredAC_kVA / mvsKVA : 0;
+
+      // עדכון כרטיסי KPI
+      document.getElementById('kpiDcMWp').textContent = `${formatDec(totalDC_MWp, 2)} MWp`;
+      document.getElementById('kpiDcKWp').textContent = `${formatInt(totalDC_kWp)} kWp`;
+
+      document.getElementById('kpiAcTitle').textContent = `הספק AC מחושב ליעד (${formatDec(targetRatio, 2)})`;
+      document.getElementById('kpiAcMVA').textContent = `${formatDec(requiredAC_MVA, 2)} MVA`;
+      document.getElementById('kpiAcKVA').textContent = `${formatInt(requiredAC_kVA)} kVA`;
+
+      document.getElementById('kpiInverters').textContent = `${formatDec(theoreticalInverters, 2)} ממירים`;
+      document.getElementById('kpiInvertersSub').textContent =
+        `הספק DC ÷ ${formatInt(inverterKW)} kW ÷ יחס ${formatDec(targetRatio, 2)}`;
+
+      document.getElementById('kpiMvs').textContent = `${formatDec(theoreticalMVS, 2)} תחנות`;
+      document.getElementById('kpiMvsSub').textContent =
+        `חלוקה לפי שנאי של ${formatInt(mvsKVA)} kVA`;
+
+      // עדכון שורת הסיכום התחתונה
+      const ceilInv = theoreticalInverters > 0 ? Math.ceil(theoreticalInverters) : 0;
+      const floorInv = theoreticalInverters > 0 ? Math.floor(theoreticalInverters) : 0;
+      const avgStrings = ceilInv > 0 ? totalStrings / ceilInv : 0;
+
+      document.getElementById('sumPanels').textContent = formatInt(totalPanels);
+      document.getElementById('sumTables').textContent = formatInt(totalTables);
+      document.getElementById('sumStrings').textContent = formatInt(totalStrings);
+      document.getElementById('avgStringsPerInv').textContent = formatDec(avgStrings, 1);
+
+      // עדכון סעיף 4: חלופות ממירי PV
+      document.getElementById('invPanelUnitLabel').textContent = `${formatInt(inverterKW)} kW ליחידה`;
+
+      const invCeilTotalKW = ceilInv * inverterKW;
+      const invCeilRatio = invCeilTotalKW > 0 ? totalDC_kWp / invCeilTotalKW : 0;
+      document.getElementById('invCeilCount').textContent = `${formatInt(ceilInv)} ממירים`;
+      document.getElementById('invCeilRatio').textContent = invCeilTotalKW > 0 ? formatDec(invCeilRatio, 2) : '—';
+      document.getElementById('invCeilTotalKW').textContent = `${formatInt(invCeilTotalKW)} kW`;
+
+      const invFloorTotalKW = floorInv * inverterKW;
+      const invFloorRatio = invFloorTotalKW > 0 ? totalDC_kWp / invFloorTotalKW : 0;
+      document.getElementById('invFloorCount').textContent = `${formatInt(floorInv)} ממירים`;
+      document.getElementById('invFloorRatio').textContent = invFloorTotalKW > 0 ? formatDec(invFloorRatio, 2) : '—';
+      document.getElementById('invFloorTotalKW').textContent = `${formatInt(invFloorTotalKW)} kW`;
+
+      // עדכון סעיף 4: חלופות תחנות MVS
+      document.getElementById('mvsPanelUnitLabel').textContent = `${formatInt(mvsKVA)} kVA לתחנה`;
+
+      const ceilMVS = theoreticalMVS > 0 ? Math.ceil(theoreticalMVS) : 0;
+      const floorMVS = theoreticalMVS > 0 ? Math.floor(theoreticalMVS) : 0;
+
+      const mvsCeilTotalKVA = ceilMVS * mvsKVA;
+      const mvsCeilRatio = mvsCeilTotalKVA > 0 ? totalDC_kWp / mvsCeilTotalKVA : 0;
+      document.getElementById('mvsCeilCount').textContent = `${formatInt(ceilMVS)} תחנות`;
+      document.getElementById('mvsCeilRatio').textContent = mvsCeilTotalKVA > 0 ? formatDec(mvsCeilRatio, 2) : '—';
+      document.getElementById('mvsCeilTotalKVA').textContent = `${formatInt(mvsCeilTotalKVA)} kVA`;
+
+      const mvsFloorTotalKVA = floorMVS * mvsKVA;
+      const mvsFloorRatio = mvsFloorTotalKVA > 0 ? totalDC_kWp / mvsFloorTotalKVA : 0;
+      document.getElementById('mvsFloorCount').textContent = `${formatInt(floorMVS)} תחנות`;
+      document.getElementById('mvsFloorRatio').textContent = mvsFloorTotalKVA > 0 ? formatDec(mvsFloorRatio, 2) : '—';
+      document.getElementById('mvsFloorTotalKVA').textContent = `${formatInt(mvsFloorTotalKVA)} kVA`;
+    }
+
+    // הצגת הודעת Toast
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+
+    // העתקת קוד המקור המלא של הדף להדבקה ב-GitHub
+    function copyFullSourceCode() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const textarea = document.createElement('textarea');
+      textarea.value = fullHtml;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('קוד ה-HTML הועתק! הדבק אותו בקובץ index.html ב-GitHub.');
+      } catch (err) {
+        showToast('לא ניתן להעתיק אוטומטית בדפדפן זה.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // אתחול ראשוני בטעינת הדף
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTableRows();
+      recalculate(false);
+    });
+  </script>
 </body>
 </html>
